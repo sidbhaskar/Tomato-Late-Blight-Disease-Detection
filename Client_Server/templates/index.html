@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Disease Inference</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0f1117;
+            --surface: rgba(255, 255, 255, 0.04);
+            --surface-hover: rgba(255, 255, 255, 0.08);
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #e4e4e7;
+            --text-muted: #71717a;
+            --accent: #22c55e;
+            --accent-glow: rgba(34, 197, 94, 0.25);
+            --danger: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.2);
+            --warning: #f59e0b;
+            --blue: #3b82f6;
+            --blue-glow: rgba(59, 130, 246, 0.25);
+            --radius: 16px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #22c55e, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            margin-bottom: 36px;
+            font-size: 0.95rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        /* ---- Card ---- */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(12px);
+            transition: border-color 0.2s;
+        }
+
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.14);
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title .icon {
+            font-size: 1.2rem;
+        }
+
+        /* ---- Training Card ---- */
+        .training-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .training-status-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .status-dot.idle {
+            background: var(--text-muted);
+        }
+
+        .status-dot.running {
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent-glow);
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+
+        .status-dot.finished {
+            background: var(--blue);
+        }
+
+        .status-dot.unreachable {
+            background: var(--danger);
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.3);
+            }
+        }
+
+        .status-text {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .training-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #fff;
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 28px var(--accent-glow);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-blue {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #fff;
+            box-shadow: 0 4px 20px var(--blue-glow);
+        }
+
+        .btn-blue:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 28px var(--blue-glow);
+        }
+
+        .btn-blue:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-danger-outline {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 11px 24px;
+        }
+
+        .btn-danger-outline:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .btn-danger-outline:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .training-error {
+            margin-top: 12px;
+            padding: 10px 16px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 8px;
+            color: var(--danger);
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        /* ---- Drop zone ---- */
+        .drop-zone {
+            border: 2px dashed rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 48px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s;
+            position: relative;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.dragover {
+            border-color: var(--accent);
+            background: var(--accent-glow);
+        }
+
+        .drop-zone input {
+            display: none;
+        }
+
+        .drop-zone .icon-big {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        .drop-zone p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .drop-zone .highlight {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* ---- File list ---- */
+        .file-info {
+            margin-top: 14px;
+            padding: 12px 16px;
+            background: rgba(34, 197, 94, 0.08);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--accent);
+            display: none;
+        }
+
+        /* ---- Controls row ---- */
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        /* Toggle */
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .toggle {
+            width: 44px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .toggle.on {
+            background: var(--accent);
+        }
+
+        .toggle::after {
+            content: '';
+            width: 18px;
+            height: 18px;
+            background: #fff;
+            border-radius: 50%;
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.2s;
+        }
+
+        .toggle.on::after {
+            transform: translateX(20px);
+        }
+
+        .firebase-badge {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .badge-ok {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--accent);
+        }
+
+        .badge-no {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+
+        /* ---- Progress ---- */
+        .progress-wrap {
+            margin-top: 16px;
+            display: none;
+        }
+
+        .progress-bar-bg {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #22c55e, #3b82f6);
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            margin-top: 6px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        /* ---- Results ---- */
+        #results-section {
+            display: none;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-healthy .stat-value {
+            color: var(--accent);
+        }
+
+        .stat-diseased .stat-value {
+            color: var(--danger);
+        }
+
+        .stat-weed .stat-value {
+            color: var(--warning);
+        }
+
+        .stat-total .stat-value {
+            color: #3b82f6;
+        }
+
+        /* Alert banner */
+        .alert-banner {
+            padding: 14px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-ok {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            color: var(--accent);
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        /* Firebase result */
+        .firebase-result {
+            padding: 10px 16px;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #60a5fa;
+            margin-bottom: 20px;
+        }
+
+        /* Cloudinary result */
+        .cloudinary-result {
+            margin-bottom: 20px;
+        }
+
+        .cloudinary-result-header {
+            padding: 10px 16px;
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #c084fc;
+            margin-bottom: 10px;
+        }
+
+        .cloudinary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .cloudinary-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .cloudinary-card:hover {
+            border-color: rgba(168, 85, 247, 0.4);
+        }
+
+        .cloudinary-card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .cloudinary-card-info {
+            padding: 10px 12px;
+        }
+
+        .cloudinary-card-info .filename {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 4px;
+        }
+
+        .cloudinary-card-info a {
+            font-size: 0.75rem;
+            color: #c084fc;
+            text-decoration: none;
+        }
+
+        .cloudinary-card-info a:hover {
+            text-decoration: underline;
+        }
+
+        /* Table */
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.72rem;
+            letter-spacing: 0.6px;
+        }
+
+        td {
+            padding: 10px 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .tag-Healthy {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--accent);
+        }
+
+        .tag-Diseased {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+
+        .tag-Weed {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        /* ---- Error ---- */
+        .error-box {
+            padding: 14px 20px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 10px;
+            color: var(--danger);
+            font-size: 0.9rem;
+            margin-top: 16px;
+            display: none;
+        }
+
+        /* ---- Spinner ---- */
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🌿 Plant Disease Scanner</h1>
+    <p class="subtitle">Upload a folder of plant images for AI-powered disease detection</p>
+
+    <div class="container">
+
+        <!-- ========== Federated Training Card ========== -->
+        <div class="card" id="trainingCard">
+            <div class="card-title"><span class="icon">🧠</span> Federated Training</div>
+            <div class="training-controls">
+                <div class="training-status-row">
+                    <span class="status-dot idle" id="trainStatusDot"></span>
+                    <span class="status-text" id="trainStatusText">Checking…</span>
+                </div>
+                <div class="training-btns">
+                    <button class="btn btn-blue" id="startTrainBtn" disabled>
+                        Start Training
+                    </button>
+                    <button class="btn btn-danger-outline" id="stopTrainBtn" style="display:none;">
+                        Stop
+                    </button>
+                </div>
+            </div>
+            <div class="training-error" id="trainError"></div>
+        </div>
+
+        <!-- Upload Card -->
+        <div class="card">
+            <div class="card-title"><span class="icon">📁</span> Select Image Folder</div>
+
+            <div class="drop-zone" id="dropZone">
+                <div class="icon-big">🖼️</div>
+                <p>Click to <span class="highlight">select a folder</span> or drag &amp; drop images</p>
+                <p style="margin-top:6px; font-size:0.8rem;">Supports .jpg, .jpeg, .png, .bmp</p>
+                <input type="file" id="folderInput" webkitdirectory multiple accept="image/*">
+            </div>
+
+            <div class="file-info" id="fileInfo"></div>
+        </div>
+
+        <!-- Controls -->
+        <div class="card">
+            <div class="controls">
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <div class="toggle-row">
+                        <div class="toggle" id="firebaseToggle"></div>
+                        <span>Upload to Firebase</span>
+                        <span class="firebase-badge" id="firebaseBadge">checking…</span>
+                    </div>
+                    <div class="toggle-row">
+                        <div class="toggle" id="cloudinaryToggle"></div>
+                        <span>Upload to Cloudinary</span>
+                        <span class="firebase-badge" id="cloudinaryBadge">checking…</span>
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="uploadBtn" disabled>
+                    Analyze Images
+                </button>
+            </div>
+            <div class="progress-wrap" id="progressWrap">
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">Uploading…</div>
+            </div>
+            <div class="error-box" id="errorBox"></div>
+        </div>
+
+        <!-- Results -->
+        <div id="results-section">
+            <div class="card">
+                <div class="card-title"><span class="icon">📊</span> Analysis Results</div>
+
+                <div id="alertBanner"></div>
+                <div id="firebaseResult"></div>
+                <div id="cloudinaryResult"></div>
+                <div class="summary-grid" id="summaryGrid"></div>
+
+                <div class="card-title" style="margin-top:8px;"><span class="icon">📋</span> Per-Image Results</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Filename</th>
+                                <th>Prediction</th>
+                                <th>Confidence</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ================================================================
+        //  Element refs
+        // ================================================================
+        const folderInput = document.getElementById('folderInput');
+        const dropZone = document.getElementById('dropZone');
+        const fileInfo = document.getElementById('fileInfo');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const progressWrap = document.getElementById('progressWrap');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const errorBox = document.getElementById('errorBox');
+        const resultsSection = document.getElementById('results-section');
+        const firebaseToggle = document.getElementById('firebaseToggle');
+        const firebaseBadge = document.getElementById('firebaseBadge');
+        const cloudinaryToggle = document.getElementById('cloudinaryToggle');
+        const cloudinaryBadge = document.getElementById('cloudinaryBadge');
+
+        // Training
+        const startTrainBtn = document.getElementById('startTrainBtn');
+        const stopTrainBtn = document.getElementById('stopTrainBtn');
+        const trainStatusDot = document.getElementById('trainStatusDot');
+        const trainStatusText = document.getElementById('trainStatusText');
+        const trainError = document.getElementById('trainError');
+
+        let selectedFiles = [];
+        let firebaseEnabled = false;
+        let firebaseAvailable = false;
+        let cloudinaryEnabled = false;
+        let cloudinaryAvailable = false;
+        let trainPollTimer = null;
+
+        // ================================================================
+        //  Federated Training Logic
+        // ================================================================
+
+        function setTrainUI(status, message) {
+            trainStatusDot.className = 'status-dot ' + status;
+            trainStatusText.textContent = message || status.charAt(0).toUpperCase() + status.slice(1);
+
+            if (status === 'running') {
+                startTrainBtn.style.display = 'none';
+                stopTrainBtn.style.display = '';
+            } else {
+                startTrainBtn.style.display = '';
+                startTrainBtn.disabled = (status === 'unreachable');
+                startTrainBtn.textContent = 'Start Training';
+                stopTrainBtn.style.display = 'none';
+            }
+        }
+
+        function showTrainError(msg) {
+            trainError.textContent = '❌ ' + msg;
+            trainError.style.display = 'block';
+            setTimeout(() => { trainError.style.display = 'none'; }, 8000);
+        }
+
+        async function checkTrainStatus() {
+            try {
+                const r = await fetch('/api/training/status');
+                const d = await r.json();
+                if (r.ok) {
+                    if (d.status === 'running') {
+                        setTrainUI('running', `Training in progress (PID ${d.pid})`);
+                        startPolling();
+                    } else if (d.status === 'finished') {
+                        setTrainUI('finished', `Training finished (exit ${d.exit_code})`);
+                        stopPolling();
+                    } else {
+                        setTrainUI('idle', 'Idle — Ready to train');
+                        stopPolling();
+                    }
+                } else {
+                    setTrainUI('unreachable', 'Server not reachable');
+                    stopPolling();
+                }
+            } catch {
+                setTrainUI('unreachable', 'Server not reachable');
+                stopPolling();
+            }
+        }
+
+        function startPolling() {
+            if (!trainPollTimer) {
+                trainPollTimer = setInterval(checkTrainStatus, 5000);
+            }
+        }
+        function stopPolling() {
+            if (trainPollTimer) {
+                clearInterval(trainPollTimer);
+                trainPollTimer = null;
+            }
+        }
+
+        startTrainBtn.addEventListener('click', async () => {
+            trainError.style.display = 'none';
+            startTrainBtn.disabled = true;
+            startTrainBtn.innerHTML = '<span class="spinner"></span>Starting…';
+
+            try {
+                const r = await fetch('/api/training/start', { method: 'POST' });
+                const d = await r.json();
+                if (r.ok || r.status === 409) {
+                    setTrainUI('running', d.message || 'Training started');
+                    startPolling();
+                } else {
+                    showTrainError(d.error || 'Failed to start training');
+                    startTrainBtn.disabled = false;
+                    startTrainBtn.textContent = 'Start Training';
+                }
+            } catch (e) {
+                showTrainError('Network error: ' + e.message);
+                startTrainBtn.disabled = false;
+                startTrainBtn.textContent = 'Start Training';
+            }
+        });
+
+        stopTrainBtn.addEventListener('click', async () => {
+            stopTrainBtn.disabled = true;
+            try {
+                const r = await fetch('/api/training/stop', { method: 'POST' });
+                const d = await r.json();
+                setTrainUI('idle', d.message || 'Stopped');
+                stopPolling();
+            } catch (e) {
+                showTrainError('Failed to stop: ' + e.message);
+            }
+            stopTrainBtn.disabled = false;
+        });
+
+        // Initial status check
+        checkTrainStatus();
+
+        // ================================================================
+        //  Firebase status
+        // ================================================================
+        fetch('/api/firebase-status')
+            .then(r => r.json())
+            .then(d => {
+                firebaseAvailable = d.available;
+                firebaseBadge.textContent = d.available ? 'Ready' : 'Not configured';
+                firebaseBadge.className = 'firebase-badge ' + (d.available ? 'badge-ok' : 'badge-no');
+                if (d.available) {
+                    firebaseEnabled = true;
+                    firebaseToggle.classList.add('on');
+                }
+            })
+            .catch(() => {
+                firebaseBadge.textContent = 'Error';
+                firebaseBadge.className = 'firebase-badge badge-no';
+            });
+
+        // ---- Cloudinary status ----
+        fetch('/api/cloudinary-status')
+            .then(r => r.json())
+            .then(d => {
+                cloudinaryAvailable = d.available;
+                cloudinaryBadge.textContent = d.available ? 'Ready' : 'Not configured';
+                cloudinaryBadge.className = 'firebase-badge ' + (d.available ? 'badge-ok' : 'badge-no');
+                if (d.available) {
+                    cloudinaryEnabled = true;
+                    cloudinaryToggle.classList.add('on');
+                }
+            })
+            .catch(() => {
+                cloudinaryBadge.textContent = 'Error';
+                cloudinaryBadge.className = 'firebase-badge badge-no';
+            });
+
+        // ---- Toggles ----
+        firebaseToggle.addEventListener('click', () => {
+            if (!firebaseAvailable) return;
+            firebaseEnabled = !firebaseEnabled;
+            firebaseToggle.classList.toggle('on', firebaseEnabled);
+        });
+
+        cloudinaryToggle.addEventListener('click', () => {
+            if (!cloudinaryAvailable) return;
+            cloudinaryEnabled = !cloudinaryEnabled;
+            cloudinaryToggle.classList.toggle('on', cloudinaryEnabled);
+        });
+
+        // ================================================================
+        //  File selection
+        // ================================================================
+        dropZone.addEventListener('click', () => folderInput.click());
+
+        dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        folderInput.addEventListener('change', () => handleFiles(folderInput.files));
+
+        function handleFiles(fileList) {
+            const validExt = ['.jpg', '.jpeg', '.png', '.bmp'];
+            selectedFiles = Array.from(fileList).filter(f =>
+                validExt.some(ext => f.name.toLowerCase().endsWith(ext))
+            );
+            if (selectedFiles.length > 0) {
+                fileInfo.style.display = 'block';
+                fileInfo.textContent = `✅ ${selectedFiles.length} image(s) selected`;
+                uploadBtn.disabled = false;
+            } else {
+                fileInfo.style.display = 'block';
+                fileInfo.textContent = '⚠️ No valid images found in selection';
+                fileInfo.style.background = 'rgba(245,158,11,0.1)';
+                fileInfo.style.color = '#f59e0b';
+                uploadBtn.disabled = true;
+            }
+        }
+
+        // ================================================================
+        //  Upload & Inference
+        // ================================================================
+        uploadBtn.addEventListener('click', async () => {
+            if (selectedFiles.length === 0) return;
+
+            // Reset UI
+            errorBox.style.display = 'none';
+            resultsSection.style.display = 'none';
+            progressWrap.style.display = 'block';
+            progressFill.style.width = '0%';
+            progressText.textContent = 'Uploading…';
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = '<span class="spinner"></span>Processing…';
+
+            const formData = new FormData();
+            selectedFiles.forEach(f => formData.append('images', f));
+
+            const params = [];
+            if (firebaseEnabled) params.push('firebase=true');
+            if (cloudinaryEnabled) params.push('cloudinary=true');
+            const url = '/api/upload' + (params.length ? '?' + params.join('&') : '');
+
+            try {
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', url);
+
+                xhr.upload.addEventListener('progress', e => {
+                    if (e.lengthComputable) {
+                        const pct = Math.round((e.loaded / e.total) * 100);
+                        progressFill.style.width = pct + '%';
+                        progressText.textContent = pct < 100
+                            ? `Uploading… ${pct}%`
+                            : 'Running inference — this may take a moment…';
+                    }
+                });
+
+                xhr.onload = () => {
+                    progressWrap.style.display = 'none';
+                    uploadBtn.disabled = false;
+                    uploadBtn.textContent = 'Analyze Images';
+
+                    if (xhr.status === 200) {
+                        const data = JSON.parse(xhr.responseText);
+                        if (data.success) {
+                            renderResults(data.results, data.firebase_doc_id, data.cloudinary_uploads);
+                        } else {
+                            showError(data.error || 'Unknown error');
+                        }
+                    } else {
+                        const data = JSON.parse(xhr.responseText);
+                        showError(data.error || `Server returned ${xhr.status}`);
+                    }
+                };
+
+                xhr.onerror = () => {
+                    progressWrap.style.display = 'none';
+                    uploadBtn.disabled = false;
+                    uploadBtn.textContent = 'Analyze Images';
+                    showError('Network error — is the server running?');
+                };
+
+                xhr.send(formData);
+
+            } catch (err) {
+                progressWrap.style.display = 'none';
+                uploadBtn.disabled = false;
+                uploadBtn.textContent = 'Analyze Images';
+                showError(err.message);
+            }
+        });
+
+        function showError(msg) {
+            errorBox.textContent = '❌ ' + msg;
+            errorBox.style.display = 'block';
+        }
+
+        // ================================================================
+        //  Render results
+        // ================================================================
+        function renderResults(results, firebaseDocId, cloudinaryUploads) {
+            resultsSection.style.display = 'block';
+
+            // Alert banner
+            const alerts = results.alerts;
+            const bannerEl = document.getElementById('alertBanner');
+            if (alerts.disease_alert) {
+                bannerEl.className = 'alert-banner alert-danger';
+                bannerEl.innerHTML = '🚨 ' + alerts.message +
+                    ` <span style="margin-left:auto; font-size:0.8rem;">${alerts.disease_percentage}% diseased (threshold: ${alerts.threshold_limit}%)</span>`;
+            } else {
+                bannerEl.className = 'alert-banner alert-ok';
+                bannerEl.innerHTML = '✅ ' + alerts.message;
+            }
+
+            // Firebase
+            const fbEl = document.getElementById('firebaseResult');
+            if (firebaseDocId) {
+                fbEl.className = 'firebase-result';
+                fbEl.innerHTML = `🔥 Uploaded to Firebase — Document ID: <strong>${firebaseDocId}</strong>`;
+            } else {
+                fbEl.innerHTML = '';
+                fbEl.className = '';
+            }
+
+            // Cloudinary
+            const clEl = document.getElementById('cloudinaryResult');
+            if (cloudinaryUploads && cloudinaryUploads.length > 0) {
+                clEl.className = 'cloudinary-result';
+                clEl.innerHTML = `
+                    <div class="cloudinary-result-header">
+                        ☁️ ${cloudinaryUploads.length} unhealthy image(s) uploaded to Cloudinary
+                    </div>
+                    <div class="cloudinary-grid">
+                        ${cloudinaryUploads.map(u => `
+                            <div class="cloudinary-card">
+                                <img src="${u.cloudinary_url}" alt="${u.filename}" loading="lazy">
+                                <div class="cloudinary-card-info">
+                                    <div class="filename" title="${u.filename}">${u.filename}</div>
+                                    <span class="tag tag-${u.prediction}">${u.prediction}</span>
+                                    <span style="font-size:0.75rem; color:var(--text-muted); margin-left:6px;">${u.confidence}%</span>
+                                    <br><a href="${u.cloudinary_url}" target="_blank">Open in Cloudinary ↗</a>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                clEl.innerHTML = '';
+                clEl.className = '';
+            }
+
+            // Summary grid
+            const summary = results.summary;
+            const total = results.batch_metadata.total_images;
+            document.getElementById('summaryGrid').innerHTML = `
+            <div class="stat-card stat-total">
+                <div class="stat-value">${total}</div>
+                <div class="stat-label">Total Images</div>
+            </div>
+            <div class="stat-card stat-healthy">
+                <div class="stat-value">${summary.Healthy || 0}</div>
+                <div class="stat-label">Healthy</div>
+            </div>
+            <div class="stat-card stat-diseased">
+                <div class="stat-value">${summary.Diseased || 0}</div>
+                <div class="stat-label">Diseased</div>
+            </div>
+            <div class="stat-card stat-weed">
+                <div class="stat-value">${summary.Weed || 0}</div>
+                <div class="stat-label">Weed</div>
+            </div>
+        `;
+
+            // Table
+            const tbody = document.getElementById('resultsBody');
+            tbody.innerHTML = results.detailed_results.map((r, i) => `
+            <tr>
+                <td>${i + 1}</td>
+                <td>${r.metadata.filename}</td>
+                <td><span class="tag tag-${r.prediction}">${r.prediction}</span></td>
+                <td>${r.confidence}%</td>
+            </tr>
+        `).join('');
+
+            // Scroll to results
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    </script>
+
+</body>
+
+</html>

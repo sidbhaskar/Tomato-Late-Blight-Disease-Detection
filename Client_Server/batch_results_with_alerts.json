@@ -1,0 +1,419 @@
+{
+    "batch_metadata": {
+        "total_images": 50,
+        "timestamp": "2026-02-20T07:58:55.174554Z"
+    },
+    "summary": {
+        "Diseased": 9,
+        "Healthy": 39,
+        "Weed": 2
+    },
+    "alerts": {
+        "disease_alert": false,
+        "disease_percentage": 18.0,
+        "threshold_limit": 50.0,
+        "message": "Status: Normal"
+    },
+    "detailed_results": [
+        {
+            "metadata": {
+                "image_id": "2d60b150-7f73-4ad0-be19-351756905b78",
+                "filename": "000191.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 99.98
+        },
+        {
+            "metadata": {
+                "image_id": "471afee9-7295-464c-ab89-bed4441f8d60",
+                "filename": "000231.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 99.99
+        },
+        {
+            "metadata": {
+                "image_id": "74754309-3177-4718-af08-7ef669dbbcb4",
+                "filename": "000351.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 96.51
+        },
+        {
+            "metadata": {
+                "image_id": "c434d24d-6fef-4d2c-8cb6-14e2b2eae550",
+                "filename": "000151.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 100.0
+        },
+        {
+            "metadata": {
+                "image_id": "fc53552b-c8ee-4ba7-a1cc-776cef2e5b86",
+                "filename": "000421.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 99.91
+        },
+        {
+            "metadata": {
+                "image_id": "352e00fa-e477-45e0-8d77-2d35fe3d96cc",
+                "filename": "000031.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 54.05
+        },
+        {
+            "metadata": {
+                "image_id": "b9d81b29-9652-4173-bd7e-3a00c3f74f3a",
+                "filename": "000391.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 99.07
+        },
+        {
+            "metadata": {
+                "image_id": "af2eccec-3c96-40b9-b881-fe78ad1fe19d",
+                "filename": "000381.JPG"
+            },
+            "prediction": "Diseased",
+            "confidence": 55.78
+        },
+        {
+            "metadata": {
+                "image_id": "ee33adbe-f65c-4b5c-ae3b-59d8bda1aebb",
+                "filename": "000021.JPG"
+            },
+            "prediction": "Diseased",
+            "confidence": 97.87
+        },
+        {
+            "metadata": {
+                "image_id": "b067bf70-7752-40ec-83cc-08469d4746aa",
+                "filename": "000431.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 100.0
+        },
+        {
+            "metadata": {
+                "image_id": "a873f9b2-2b9e-49dc-8b55-d4b72e8e1c02",
+                "filename": "000141.JPG"
+            },
+            "prediction": "Diseased",
+            "confidence": 68.48
+        },
+        {
+            "metadata": {
+                "image_id": "651c6757-8f13-4ea0-b95c-fd661a2d1579",
+                "filename": "000341.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 100.0
+        },
+        {
+            "metadata": {
+                "image_id": "f4d41fff-a331-49bf-9184-00f325f60ed6",
+                "filename": "000221.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 99.94
+        },
+        {
+            "metadata": {
+                "image_id": "28f096a7-6b5d-4ede-a04e-7529562429b7",
+                "filename": "000181.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 99.95
+        },
+        {
+            "metadata": {
+                "image_id": "9be61a21-2275-46d9-bac8-a19edb1c9c38",
+                "filename": "000131.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 78.49
+        },
+        {
+            "metadata": {
+                "image_id": "f92f71f0-2541-4c1c-9dcc-e7cbc6e5bc82",
+                "filename": "000441.JPG"
+            },
+            "prediction": "Diseased",
+            "confidence": 99.83
+        },
+        {
+            "metadata": {
+                "image_id": "0d8c0c25-8ea7-4982-8fda-cb42ff282225",
+                "filename": "000051.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 84.15
+        },
+        {
+            "metadata": {
+                "image_id": "2921d717-85af-44a4-abca-f56ba8025ba7",
+                "filename": "000291.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 99.88
+        },
+        {
+            "metadata": {
+                "image_id": "dc5b3c6c-783f-47a6-bbe5-9774eadba98d",
+                "filename": "000481.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 97.5
+        },
+        {
+            "metadata": {
+                "image_id": "562db5f1-04c9-4cd9-b286-582a806e1242",
+                "filename": "000091.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 100.0
+        },
+        {
+            "metadata": {
+                "image_id": "010b1c11-817c-4648-8c06-9900e511c702",
+                "filename": "000251.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 100.0
+        },
+        {
+            "metadata": {
+                "image_id": "d4b0e8f1-3a71-4cad-8943-69459fc29ad0",
+                "filename": "000331.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 99.99
+        },
+        {
+            "metadata": {
+                "image_id": "e3e180a4-c11c-4763-b1d3-c090a190461c",
+                "filename": "000321.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 99.99
+        },
+        {
+            "metadata": {
+                "image_id": "908bbc1e-f9ba-4ead-bef5-416068bf9561",
+                "filename": "000241.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 99.96
+        },
+        {
+            "metadata": {
+                "image_id": "6f01ea34-e4d1-4779-848a-6c6ef8401bb0",
+                "filename": "000081.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 100.0
+        },
+        {
+            "metadata": {
+                "image_id": "e8f0685b-0bd7-4367-a37b-6acecff13f2e",
+                "filename": "000491.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 100.0
+        },
+        {
+            "metadata": {
+                "image_id": "08136a0d-378a-4a19-b22f-18962a67dbd0",
+                "filename": "000281.JPG"
+            },
+            "prediction": "Weed",
+            "confidence": 76.42
+        },
+        {
+            "metadata": {
+                "image_id": "dfb60b94-d7e7-4726-b9b5-847ee3ae2f84",
+                "filename": "000041.JPG"
+            },
+            "prediction": "Diseased",
+            "confidence": 95.08
+        },
+        {
+            "metadata": {
+                "image_id": "b0dd4958-357d-4caa-89f8-58c9b0b0dbf8",
+                "filename": "000451.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 100.0
+        },
+        {
+            "metadata": {
+                "image_id": "e58a57bf-acfa-4e12-9745-ef2057c3e665",
+                "filename": "000121.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 99.51
+        },
+        {
+            "metadata": {
+                "image_id": "b1705d73-b3f9-4fac-8e1b-c5c43bf1e72b",
+                "filename": "000071.JPG"
+            },
+            "prediction": "Diseased",
+            "confidence": 82.66
+        },
+        {
+            "metadata": {
+                "image_id": "a2d421f0-4a8f-4093-ba8e-392537faea26",
+                "filename": "000461.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 99.99
+        },
+        {
+            "metadata": {
+                "image_id": "425a24b4-b876-4d9b-9462-3c4bd1d4bf3b",
+                "filename": "000111.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 99.99
+        },
+        {
+            "metadata": {
+                "image_id": "dbc8e37e-c67a-4b1a-8246-93a98577bfca",
+                "filename": "000311.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 99.9
+        },
+        {
+            "metadata": {
+                "image_id": "fcfffa40-66f0-4fc2-9689-5d3131ae015a",
+                "filename": "000271.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 59.77
+        },
+        {
+            "metadata": {
+                "image_id": "3ba3e279-65c0-4dd9-a7e8-ed136730204e",
+                "filename": "000261.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 100.0
+        },
+        {
+            "metadata": {
+                "image_id": "1c985116-7e63-4465-a997-2f51d1ddc3ba",
+                "filename": "000301.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 100.0
+        },
+        {
+            "metadata": {
+                "image_id": "5761ac38-ad2a-4f32-b76c-51f027cf09c1",
+                "filename": "000101.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 99.99
+        },
+        {
+            "metadata": {
+                "image_id": "54bd49ce-5e7a-4f43-846d-dedc14d43a89",
+                "filename": "000471.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 98.99
+        },
+        {
+            "metadata": {
+                "image_id": "8ab25f69-04dc-4f0f-b5d5-536ccd4cf618",
+                "filename": "000061.JPG"
+            },
+            "prediction": "Diseased",
+            "confidence": 70.14
+        },
+        {
+            "metadata": {
+                "image_id": "1fae4a01-b9ba-468d-ba69-640997f396ec",
+                "filename": "000371.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 67.39
+        },
+        {
+            "metadata": {
+                "image_id": "ff1fafa0-119e-473f-88d0-75d12f93216e",
+                "filename": "000211.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 89.43
+        },
+        {
+            "metadata": {
+                "image_id": "0d2885a7-8d5c-46c5-aa0d-17a70457ea45",
+                "filename": "000011.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 99.97
+        },
+        {
+            "metadata": {
+                "image_id": "019f55d4-a4d6-4034-930b-85a68e84448b",
+                "filename": "000401.JPG"
+            },
+            "prediction": "Weed",
+            "confidence": 68.54
+        },
+        {
+            "metadata": {
+                "image_id": "93adbe0f-0289-40e7-87eb-d250df5f7bd1",
+                "filename": "000171.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 100.0
+        },
+        {
+            "metadata": {
+                "image_id": "0493b2f1-618b-43f2-95b2-e6f0e657bea4",
+                "filename": "000161.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 96.86
+        },
+        {
+            "metadata": {
+                "image_id": "46243dd9-544b-4f1d-8f5e-1fd762c60715",
+                "filename": "000411.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 100.0
+        },
+        {
+            "metadata": {
+                "image_id": "80dc5ffc-3163-453a-9bae-2af61fab4b6b",
+                "filename": "000001.JPG"
+            },
+            "prediction": "Diseased",
+            "confidence": 95.88
+        },
+        {
+            "metadata": {
+                "image_id": "a110b443-57b8-421f-a5fe-3c991a77d793",
+                "filename": "000201.JPG"
+            },
+            "prediction": "Diseased",
+            "confidence": 96.41
+        },
+        {
+            "metadata": {
+                "image_id": "27a55bff-8f47-496a-919c-ceddb4da6836",
+                "filename": "000361.JPG"
+            },
+            "prediction": "Healthy",
+            "confidence": 99.5
+        }
+    ]
+}

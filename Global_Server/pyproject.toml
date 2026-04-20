@@ -1,0 +1,14 @@
+[project]
+name = "mahua-fl"
+version = "4.0.0"
+
+[network]
+server_ip = "172.25.169.99:5006"
+
+[server]
+global_epochs = 20
+clients = 2
+
+[client]
+local_epochs = 5
+learning_rate = 0.0001
